@@ -155,7 +155,7 @@ def test_record_then_build_then_download(client, topology, wait_jobs, fake_engin
     assert f"{top}/README.md" in listed and f"{top}/recording/ledger.ndjson" in listed
     assert sum(n.startswith(f"{top}/pcaps/") for n in listed) == 2
     readme = zf.read(f"{top}/README.md").decode()
-    assert "# Demo dataset" in readme and "| Scan | command |" in readme
+    assert "# Demo dataset" in readme and "| Scan | `scan` | command |" in readme
     light = client.get(f"{V1}/datasets/builds/{build['id']}/download?pcaps=false")
     assert not any("/pcaps/" in n for n in zipfile.ZipFile(io.BytesIO(light.content)).namelist())
 

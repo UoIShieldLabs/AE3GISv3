@@ -209,6 +209,7 @@ def test_manifest_and_readme_document_every_column():
     assert "| `bidirectional_packets` | int | Packets (both directions) |" in text
     assert "| `label_tier` |" in text and "| `tcp_syn` |" in text
     assert "Scan \\| sweep" in text  # table cells are escaped
+    assert "it ended because every block ran" in text and "`pcaps/`" in text
     assert "flows: attack 1, benign 2" in text
     assert "| r1 | hmi | any | tcp | 2404 | benign | scada-poll |" in text
     assert "A flow seen at two capture points appears twice." in text

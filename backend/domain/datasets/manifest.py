@@ -21,6 +21,16 @@ LABEL_LEGEND = {
     "unlabeled": "nothing in the recipe explains it (never assumed benign)",
     "ambiguous": "blocks labelled attack and benign both explain it",
 }
+STOPPED = {
+    "completed": "every block ran",
+    "duration": "its set time ran out",
+    "user": "stopped by hand",
+    "destroy": "the lab was destroyed",
+    "shutdown": "the server stopped",
+    "limit:time": "it hit the time limit",
+    "limit:size": "it hit the size limit",
+    "capture_exit": "a capture stopped",
+}
 TIER_LEGEND = {
     "exact": "a connection a traffic block made (its ports are known)",
     "declared": "a flow the block declared it causes",
@@ -76,8 +86,9 @@ def readme(m: dict[str, Any], tables: dict[str, list[ColumnDoc]]) -> str:
     lines += [
         f"Recorded with AE3GIS on topology **{topo.get('name', '')}** "
         f"(version {topo.get('version', '?')}), {rec.get('started_at', '')} to "
-        f"{rec.get('ended_at', '')} ({rec.get('duration_s', 0):.0f} s, stopped by "
-        f"{rec.get('stopped_by') or 'n/a'}). Built {m['created_at']}; "
+        f"{rec.get('ended_at', '')} ({rec.get('duration_s', 0):.0f} s; it ended because "
+        f"{STOPPED.get(rec.get('stopped_by') or '', rec.get('stopped_by') or 'it failed')}). "
+        f"Built {m['created_at']}; "
         f"format `{SCHEMA}`, machine-readable details in `manifest.json`.",
         "",
         "## Files",
@@ -88,6 +99,13 @@ def readme(m: dict[str, Any], tables: dict[str, list[ColumnDoc]]) -> str:
     for f in m["files"]:
         rows = "" if f.get("rows") is None else f"{f['rows']:,}"
         lines.append(f"| `{f['name']}` | {rows} | {_md(f.get('description'))} |")
+    lines += [
+        "| `pcaps/` |  | The raw captures, one per capture point (when downloaded with pcaps) |",
+        "| `recording/ledger.ndjson` |  | What ran where and when (epoch seconds), and the "
+        "connections traffic blocks made |",
+        "| `recording/recipe.json` |  | The recipe as recorded |",
+        "| `recording/addresses.json` |  | Each address and the node it belongs to |",
+    ]
     lines += ["", "## Capture points", "", "| Point | Node | Interface | Filter | Packets |"]
     lines.append("|---|---|---|---|---:|")
     for p in rec.get("points") or []:
@@ -102,14 +120,15 @@ def readme(m: dict[str, Any], tables: dict[str, list[ColumnDoc]]) -> str:
         "",
         "Times are seconds since the recording started. Labels come from these blocks.",
         "",
-        "| Block | Kind | Nodes | Label | Class | Start | End | Status |",
-        "|---|---|---|---|---|---:|---:|---|",
+        "| Block | Id | Kind | Nodes | Label | Class | Start | End | Status |",
+        "|---|---|---|---|---|---|---:|---:|---|",
     ]
     for b in rec.get("blocks") or []:
         start = "" if b.get("start_s") is None else f"{b['start_s']:.1f}"
         end = "" if b.get("end_s") is None else f"{b['end_s']:.1f}"
         lines.append(
-            f"| {_md(b.get('name'))} | {b.get('kind')} | {_md(', '.join(b.get('nodes') or []))} "
+            f"| {_md(b.get('name'))} | `{b.get('id', '')}` | {b.get('kind')} "
+            f"| {_md(', '.join(b.get('nodes') or []))} "
             f"| {b.get('label')} | {_md(b.get('class_name'))} | {start} | {end} "
             f"| {b.get('status') or b.get('skipped') or ''} |"
         )
