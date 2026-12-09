@@ -660,6 +660,15 @@ class FakeEngine:
             self._pids.setdefault((h, nid), 10_000 + len(self._pids))
         return {nid: self._pids[(h, nid)] for nid in sorted(lab.running)}
 
+    def node_address(self, pid: int) -> str | None:
+        """The first planned IP of the node a fake pid belongs to."""
+        node = self.node_for_pid(pid)
+        for lab in self.labs.values():
+            for n in lab.plan.nodes if lab.plan else []:
+                if n.id == node:
+                    return next((i.ip for i in n.interfaces if i.ip), None)
+        return None
+
     def node_for_pid(self, pid: int) -> str | None:
         """The running node a fake pid belongs to (helpers resolve their spec)."""
         for (h, nid), p in self._pids.items():
