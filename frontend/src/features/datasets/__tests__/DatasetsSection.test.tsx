@@ -52,12 +52,13 @@ describe('DatasetsSection', () => {
     expect(screen.getByRole('region', { name: 'Capture points' })).toBeInTheDocument();
   });
 
-  it('builds a recipe in place and keeps Record off until it can record', () => {
+  it('builds a recipe in place and keeps Record off until it can record', async () => {
     const { hmi } = setup();
     const id = createRecipe();
     renderSection();
     const activity = screen.getByRole('region', { name: 'Activity' });
-    fireEvent.click(within(activity).getAllByRole('button', { name: /Loop/ }).at(-1)!);
+    fireEvent.keyDown(within(activity).getByRole('button', { name: /Add block/ }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Loop/ }));
     expect(recipes()[0].blocks.map((b) => b.kind)).toEqual(['loop']);
     // Record waits: not saved, not deployed, no capture point, an unfinished block.
     const record = screen.getByRole('button', { name: 'Record' });

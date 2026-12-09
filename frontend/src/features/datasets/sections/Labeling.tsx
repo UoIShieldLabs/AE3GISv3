@@ -106,12 +106,14 @@ export function Labeling({ labeling, nodeOptions, classList, edit }: {
               </Button>
             ) : null}
           </div>
-          <div className="flex items-center gap-1.5 text-2xs text-fg-muted">
-            <span>A flow is a block's if it starts between</span>
-            <NumberBox value={labeling.guardPreS ?? 0.5} onChange={(v) => edit((l) => { l.guardPreS = v; })} label="Seconds before a block" />
-            <span>s before it and</span>
-            <NumberBox value={labeling.guardPostS ?? 2} onChange={(v) => edit((l) => { l.guardPostS = v; })} label="Seconds after a block" />
-            <span>s after it.</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-fg-muted" title="A flow is a block's if it starts while the block runs, give or take these margins">
+            <span className="font-medium text-fg">Block margins</span>
+            <span className="flex items-center gap-1">
+              <NumberBox value={labeling.guardPreS ?? 0.5} onChange={(v) => edit((l) => { l.guardPreS = v; })} label="Seconds before a block" /> s before
+            </span>
+            <span className="flex items-center gap-1">
+              <NumberBox value={labeling.guardPostS ?? 2} onChange={(v) => edit((l) => { l.guardPostS = v; })} label="Seconds after a block" /> s after
+            </span>
           </div>
         </>
       ) : (

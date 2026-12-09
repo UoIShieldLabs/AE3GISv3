@@ -107,7 +107,10 @@ describe('dataset recipe model', () => {
 
   it('maps the recipe to the recording request', () => {
     const req = toRecordingRequest(scenarioB());
-    expect(req.points).toEqual([{ id: 'pt1', target: { kind: 'link', connection_id: 'c1' }, filter: 'not port 22', snaplen: 128 }]);
+    expect(req.points).toEqual([{ id: 'p1', target: { kind: 'link', connection_id: 'c1' }, filter: 'not port 22', snaplen: 128 }]);
+    // Ids read as names in the dataset's label columns.
+    expect(req.blocks!.map((b) => b.id)).toEqual(['b1-hmi-polling', 'b2-baseline', 'b3-scan', 'b4-open-breaker', 'b5-bulk']);
+    expect(req.labeling!.rules!.map((r) => r.id)).toEqual(['r1-infrastructure', 'r2-infrastructure', 'r3-infrastructure']);
     const [poll, base, scan, write, bulk] = req.blocks!;
     expect(poll).toMatchObject({ kind: 'loop', node: 'hmi', command: 'poll plc', every_s: 2, label: 'benign', class_name: 'scada-poll', timing: { start: 'after', run: 'until_end', seconds: null } });
     expect(base).toMatchObject({ kind: 'wait', label: 'none', class_name: '', timing: { start: 'with', run: 'for', seconds: 60 } });

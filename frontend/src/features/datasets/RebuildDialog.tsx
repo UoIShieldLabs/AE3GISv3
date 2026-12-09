@@ -29,7 +29,7 @@ export function RebuildDialog({ rec, open, onOpenChange, onStarted }: {
   rec: api.DatasetRecording;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onStarted: (buildId: string) => void;
+  onStarted: (build: api.DatasetBuild) => void;
 }) {
   const recorded = rec.recipe as { labeling?: RecordedLabeling; outputs?: RecordedOutputs };
   const current = useAppStore((s) => (s.topology as TopologyData).datasets?.find((r) => r.id === rec.recipe_id));
@@ -55,7 +55,7 @@ export function RebuildDialog({ rec, open, onOpenChange, onStarted }: {
           : ({ ...(recorded.labeling ?? {}), enabled: true } as api.DatasetBuildRequest['labeling']);
       const build = await rebuild(rec.id, { labeling, outputs: outputsRequest(outputs) });
       if (build) {
-        onStarted(build.id);
+        onStarted(build);
         onOpenChange(false);
       }
     } finally {
@@ -98,7 +98,7 @@ export function RebuildDialog({ rec, open, onOpenChange, onStarted }: {
               />
             </div>
           ) : null}
-          <p className="text-2xs text-fg-subtle">Block labels always come from the recording: they are part of what ran.</p>
+          {labeled ? <p className="text-2xs text-fg-subtle">Block labels always come from the recording: they are part of what ran.</p> : null}
         </div>
         <Outputs outputs={outputs} onChange={(change) => setOutputs((o) => { const next = { ...o, formats: [...o.formats] }; change(next); return next; })} />
       </div>

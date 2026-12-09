@@ -286,15 +286,25 @@ export function classesOf(r: DatasetRecipe): string[] {
 
 // ── the request ─────────────────────────────────────────────────────
 
-function pointRequest(p: DatasetPoint): api.DatasetRecordingRequest['points'][number] {
-  return { id: p.id, target: p.target, filter: (p.filter ?? '').trim(), snaplen: p.headersOnly ? HEADERS_SNAPLEN : 0 };
+/** "IEC-104 open breaker" → "iec-104-open-breaker" (ids in the dataset's columns read as names). */
+function slug(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-function blockRequest(b: DatasetBlock): NonNullable<api.DatasetRecordingRequest['blocks']>[number] {
+/** A block's id in the dataset (``label_blocks``, the README): its position and name. */
+export function blockKey(b: Pick<DatasetBlock, 'name' | 'kind'>, index: number): string {
+  return `b${index + 1}-${slug(b.name) || b.kind}`.slice(0, 40).replace(/-+$/, '');
+}
+
+function pointRequest(p: DatasetPoint, index: number): api.DatasetRecordingRequest['points'][number] {
+  return { id: `p${index + 1}`, target: p.target, filter: (p.filter ?? '').trim(), snaplen: p.headersOnly ? HEADERS_SNAPLEN : 0 };
+}
+
+function blockRequest(b: DatasetBlock, index: number): NonNullable<api.DatasetRecordingRequest['blocks']>[number] {
   const att = b.attribution ?? {};
   const t = b.timing;
   return {
-    id: b.id,
+    id: blockKey(b, index),
     name: b.name.trim(),
     kind: b.kind,
     timing: { start: t.start, offset_s: t.offsetS ?? 0, run: t.run, seconds: t.run === 'for' ? t.seconds ?? null : null },
@@ -329,9 +339,9 @@ function blockRequest(b: DatasetBlock): NonNullable<api.DatasetRecordingRequest[
   };
 }
 
-function ruleRequest(r: DatasetRule): NonNullable<NonNullable<api.DatasetRecordingRequest['labeling']>['rules']>[number] {
+function ruleRequest(r: DatasetRule, index: number): NonNullable<NonNullable<api.DatasetRecordingRequest['labeling']>['rules']>[number] {
   return {
-    id: r.id.slice(-40),
+    id: `r${index + 1}${r.className?.trim() ? `-${slug(r.className)}` : ''}`.slice(0, 40),
     label: r.label,
     class_name: (r.className ?? '').trim(),
     from_nodes: r.from?.length ? r.from : null,
@@ -345,7 +355,7 @@ function ruleRequest(r: DatasetRule): NonNullable<NonNullable<api.DatasetRecordi
 export function labelingRequest(l: DatasetRecipe['labeling']): NonNullable<api.DatasetRecordingRequest['labeling']> {
   return {
     enabled: l.enabled,
-    rules: l.rules.map(ruleRequest),
+    rules: l.rules.map((r, i) => ruleRequest(r, i)),
     guard_pre_s: l.guardPreS ?? 0.5,
     guard_post_s: l.guardPostS ?? 2,
   };
@@ -372,8 +382,8 @@ export function toRecordingRequest(r: DatasetRecipe): api.DatasetRecordingReques
     recipe_id: r.id,
     name: r.name.trim() || 'Dataset',
     notes: r.notes ?? '',
-    points: r.points.map(pointRequest),
-    blocks: r.blocks.map(blockRequest),
+    points: r.points.map((p, i) => pointRequest(p, i)),
+    blocks: r.blocks.map((b, i) => blockRequest(b, i)),
     warmup_s: r.warmupS ?? 3,
     tail_s: r.tailS ?? 3,
     duration_s: r.durationS && r.durationS > 0 ? r.durationS : null,

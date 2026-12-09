@@ -63,12 +63,17 @@ export function Outputs({ outputs, onChange }: { outputs: DatasetOutputs; onChan
         <label className="flex items-center gap-1"><Checkbox checked={outputs.formats.includes('csv')} onCheckedChange={(v) => format('csv', v === true)} aria-label="CSV" /> CSV</label>
         <label className="flex items-center gap-1"><Checkbox checked={outputs.formats.includes('parquet')} onCheckedChange={(v) => format('parquet', v === true)} aria-label="Parquet" /> Parquet</label>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 text-2xs text-fg-muted">
-        <span>Flows end after</span>
-        <NumberBox value={outputs.idleTimeoutS ?? 120} onChange={(v) => onChange((o) => { o.idleTimeoutS = Math.max(Math.round(v), 1); })} label="Flow idle timeout" step={10} min={1} width="w-14" />
-        <span>s idle · first-packet features for</span>
-        <NumberBox value={outputs.splt ?? 0} onChange={(v) => onChange((o) => { o.splt = Math.min(Math.round(v), 32); })} label="First packets" step={1} min={0} />
-        <span>packets (0: off)</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-fg-muted">
+        <span className="flex items-center gap-1">
+          A flow ends after
+          <NumberBox value={outputs.idleTimeoutS ?? 120} onChange={(v) => onChange((o) => { o.idleTimeoutS = Math.max(Math.round(v), 1); })} label="Flow idle timeout" step={10} min={1} width="w-14" />
+          s idle
+        </span>
+        <span className="flex items-center gap-1" title="NFStream's early-flow features: size, direction and gap of each of a flow's first packets">
+          First-packet features
+          <NumberBox value={outputs.splt ?? 0} onChange={(v) => onChange((o) => { o.splt = Math.min(Math.round(v), 32); })} label="First packets" step={1} min={0} />
+          packets (0: off)
+        </span>
       </div>
     </div>
   );

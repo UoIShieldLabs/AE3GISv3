@@ -369,7 +369,7 @@ function Attribution({ block, nodeOptions, edit }: {
                 <Select size="sm" className="h-6 w-auto min-w-24 text-xs" value={f.from || undefined} onValueChange={(v) => set((a) => { a.flows![i].from = v; })} options={nodeOptions} placeholder="from" aria-label="Declared flow from" />
                 <ArrowRight className="size-3 shrink-0 text-fg-subtle" aria-hidden />
                 <Select size="sm" className="h-6 w-auto min-w-24 text-xs" value={f.to || undefined} onValueChange={(v) => set((a) => { a.flows![i].to = v; })} options={nodeOptions} placeholder="to" aria-label="Declared flow to" />
-                <Select size="sm" className="h-6 w-16 text-xs" value={f.protocol} onValueChange={(protocol) => set((a) => { a.flows![i].protocol = protocol; })} options={FLOW_PROTOCOLS} aria-label="Declared flow protocol" />
+                <Select size="sm" className="h-6 w-20 text-xs" value={f.protocol} onValueChange={(protocol) => set((a) => { a.flows![i].protocol = protocol; })} options={FLOW_PROTOCOLS} aria-label="Declared flow protocol" />
                 <input
                   type="number"
                   min={0}
@@ -395,14 +395,29 @@ function Attribution({ block, nodeOptions, edit }: {
 export function BlockInserter({ onAdd, always }: { onAdd: (kind: DatasetBlockKind) => void; always?: boolean }) {
   const kinds = Object.keys(KINDS) as DatasetBlockKind[];
   return (
-    <div className={cn('flex flex-wrap items-center gap-1', always ? 'pt-1' : 'h-6 opacity-0 transition-opacity hover:opacity-100 focus-within:opacity-100')}>
-      <div className="h-px min-w-3 flex-1 bg-border" />
-      {kinds.map((k) => (
-        <Button key={k} size="xs" variant={always ? 'outline' : 'ghost'} onClick={() => onAdd(k)} title={KINDS[k].hint}>
-          <Plus /> {KINDS[k].label}
-        </Button>
-      ))}
-      <div className="h-px min-w-3 flex-1 bg-border" />
+    <div className={cn('flex items-center gap-1.5', always ? 'pt-1' : 'h-5 opacity-0 transition-opacity hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100')}>
+      <div className="h-px flex-1 bg-border" />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          {always ? (
+            <Button size="xs" variant="outline"><Plus /> Add block</Button>
+          ) : (
+            <IconButton label="Insert a block here" size="icon-xs" className="size-5 rounded-full border border-border bg-surface"><Plus /></IconButton>
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="center" className="w-64">
+          {kinds.map((k) => (
+            <DropdownMenuItem key={k} onSelect={() => onAdd(k)} className="items-start">
+              <span className="mt-0.5 text-fg-muted [&_svg]:size-3.5">{KIND_ICONS[k]}</span>
+              <span className="min-w-0">
+                <span className="block text-xs font-medium text-fg">{KINDS[k].label}</span>
+                <span className="block text-2xs text-fg-muted">{KINDS[k].hint}</span>
+              </span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div className="h-px flex-1 bg-border" />
     </div>
   );
 }

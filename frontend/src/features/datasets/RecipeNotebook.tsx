@@ -46,7 +46,12 @@ export function RecipeNotebook({ recipe, unsaved, onSave }: { recipe: DatasetRec
   const addBlock = (kind: DatasetBlock['kind'], at: number) => {
     const b = blockNear(kind, recipe, at);
     edit((r) => { r.blocks.splice(at, 0, b); });
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-block-id="${b.id}"] input`)?.focus());
+    // Name it first: the name field takes focus with its text selected.
+    requestAnimationFrame(() => {
+      const input = document.querySelector<HTMLInputElement>(`[data-block-id="${b.id}"] input`);
+      input?.focus();
+      input?.select();
+    });
   };
   const editBlock = (i: number) => (change: (b: DatasetBlock) => void) => edit((r) => { change(r.blocks[i]); });
 

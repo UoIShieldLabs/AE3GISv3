@@ -268,7 +268,12 @@ const TIER_TEXT: Record<string, string> = {
 
 /** The recording's dataset: building, then what it holds and the download. */
 function BuildPanel({ rec, topologyId }: { rec: api.DatasetRecording; topologyId: string | null }) {
-  const builds = rec.builds;
+  // Builds started from here join the recording's list (newest first) without a refetch.
+  const [started, setStarted] = useState<api.DatasetBuild[]>([]);
+  const builds = useMemo(() => {
+    const known = new Set(rec.builds.map((b) => b.id));
+    return [...started.filter((b) => !known.has(b.id)), ...rec.builds];
+  }, [started, rec.builds]);
   const first = (rec.result as RecResult | null)?.build_job_id ?? builds[0]?.id ?? null;
   // The build shown: the one picked (or just started), else the latest.
   const [picked, setBuildId] = useState<string | null>(null);
@@ -292,7 +297,7 @@ function BuildPanel({ rec, topologyId }: { rec: api.DatasetRecording; topologyId
         />
       ) : null}
       <Button size="xs" variant="ghost" className="ml-auto" onClick={() => setRebuildOpen(true)} disabled={!!build?.live}><RefreshCw /> Rebuild…</Button>
-      <RebuildDialog rec={rec} open={rebuildOpen} onOpenChange={setRebuildOpen} onStarted={(id) => setBuildId(id)} />
+      <RebuildDialog rec={rec} open={rebuildOpen} onOpenChange={setRebuildOpen} onStarted={(b) => { setStarted((s) => [b, ...s]); setBuildId(b.id); }} />
     </div>
   );
 
